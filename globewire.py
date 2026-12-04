@@ -56,7 +56,7 @@ FEEDS = [
     ("Sky News", None, None, "https://feeds.skynews.com/feeds/rss/world.xml"),
     ("CBS News", None, None, "https://www.cbsnews.com/latest/rss/world"),
     ("Euronews", None, "EUROPE", "https://www.euronews.com/rss?level=theme&name=news"),
-    ("CBC", None, None, "https://www.cbc.ca/webfeed/rss/rss-world"),
+    ("CBC", None, None, "https://www.cbc.ca/cmlink/rss-world"),
     # REGIONAL VOICES: outlets based in the regions they cover
     ("South China Morning Post", None, None, "https://www.scmp.com/rss/91/feed"),
     ("CNA", None, "ASIA-PAC", "https://www.channelnewsasia.com/api/v1/rss-outbound-feed?_format=xml"),
@@ -68,9 +68,7 @@ FEEDS = [
     ("Buenos Aires Times", None, "AMERICAS", "https://www.batimes.com.ar/feed"),
     ("The Rio Times", None, "AMERICAS", "https://www.riotimesonline.com/feed/"),
     ("Haaretz", None, "MIDEAST", "https://www.haaretz.com/srv/haaretz-latest-headlines"),
-    ("i24NEWS", None, "MIDEAST", "https://www.i24news.tv/en/rss"),
     ("Nikkei Asia", None, "ASIA-PAC", "https://asia.nikkei.com/rss/feed/nar"),
-    ("NHK World", None, "ASIA-PAC", "https://www3.nhk.or.jp/nhkworld/en/news/feeds/"),
     # POLITICS
     ("BBC Politics", "politics", "EUROPE", "https://feeds.bbci.co.uk/news/politics/rss.xml"),
     ("Guardian Politics", "politics", "EUROPE", "https://www.theguardian.com/politics/rss"),
@@ -83,7 +81,7 @@ FEEDS = [
     ("MarketWatch", "finance", "AMERICAS", "https://feeds.marketwatch.com/marketwatch/topstories/"),
     ("Guardian Business", "finance", None, "https://www.theguardian.com/business/rss"),
     ("NPR Business", "finance", "AMERICAS", "https://feeds.npr.org/1006/rss.xml"),
-    ("Yahoo Finance", "finance", None, "https://finance.yahoo.com/news/rssindex"),
+    ("Yahoo Finance", "finance", None, "https://finance.yahoo.com/rss/topstories"),
     ("Financial Times", None, None, "https://www.ft.com/rss/home"),
     # TECH
     ("BBC Technology", "tech", None, "https://feeds.bbci.co.uk/news/technology/rss.xml"),
