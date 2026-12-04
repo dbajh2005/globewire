@@ -56,6 +56,7 @@ FEEDS = [
     ("Sky News", None, None, "https://feeds.skynews.com/feeds/rss/world.xml"),
     ("CBS News", None, None, "https://www.cbsnews.com/latest/rss/world"),
     ("Euronews", None, "EUROPE", "https://www.euronews.com/rss?level=theme&name=news"),
+    ("CBC", None, None, "https://www.cbc.ca/webfeed/rss/rss-world"),
     # REGIONAL VOICES: outlets based in the regions they cover
     ("South China Morning Post", None, None, "https://www.scmp.com/rss/91/feed"),
     ("CNA", None, "ASIA-PAC", "https://www.channelnewsasia.com/api/v1/rss-outbound-feed?_format=xml"),
@@ -64,6 +65,12 @@ FEEDS = [
     ("Africanews", None, "AFRICA", "https://www.africanews.com/feed/rss"),
     ("The National", None, "MIDEAST", "https://www.thenationalnews.com/arc/outboundfeeds/rss/?outputType=xml"),
     ("MercoPress", None, "AMERICAS", "https://en.mercopress.com/rss/"),
+    ("Buenos Aires Times", None, "AMERICAS", "https://www.batimes.com.ar/feed"),
+    ("The Rio Times", None, "AMERICAS", "https://www.riotimesonline.com/feed/"),
+    ("Haaretz", None, "MIDEAST", "https://www.haaretz.com/srv/haaretz-latest-headlines"),
+    ("i24NEWS", None, "MIDEAST", "https://www.i24news.tv/en/rss"),
+    ("Nikkei Asia", None, "ASIA-PAC", "https://asia.nikkei.com/rss/feed/nar"),
+    ("NHK World", None, "ASIA-PAC", "https://www3.nhk.or.jp/nhkworld/en/news/feeds/"),
     # POLITICS
     ("BBC Politics", "politics", "EUROPE", "https://feeds.bbci.co.uk/news/politics/rss.xml"),
     ("Guardian Politics", "politics", "EUROPE", "https://www.theguardian.com/politics/rss"),
@@ -76,6 +83,8 @@ FEEDS = [
     ("MarketWatch", "finance", "AMERICAS", "https://feeds.marketwatch.com/marketwatch/topstories/"),
     ("Guardian Business", "finance", None, "https://www.theguardian.com/business/rss"),
     ("NPR Business", "finance", "AMERICAS", "https://feeds.npr.org/1006/rss.xml"),
+    ("Yahoo Finance", "finance", None, "https://finance.yahoo.com/news/rssindex"),
+    ("Financial Times", None, None, "https://www.ft.com/rss/home"),
     # TECH
     ("BBC Technology", "tech", None, "https://feeds.bbci.co.uk/news/technology/rss.xml"),
     ("Ars Technica", "tech", None, "https://feeds.arstechnica.com/arstechnica/index"),
@@ -605,13 +614,17 @@ def same_story(a, b):
 def cluster(items):
     """Group headlines that report the same story. Every pair that matches is linked, and linked headlines
     form one story, so the result doesn't depend on the order headlines arrive. Only pairs sharing a word
-    are compared."""
+    are compared. Two groups join only if the result still spans SAME_STORY_HOURS or less, so a chain of
+    matches (A~B, B~C) can't stretch one story across days of a rolling topic."""
     names = name_terms([x["title"] for x in items])
     df = Counter(term for x in items for term in x["tok"])
     names = {term for term in names if df[term] <= max(3, COMMON_NAME * len(items))}
     for x in items:
         x["names"] = x["tok"] & names
     parent = list(range(len(items)))
+    lo = [x["ts"] for x in items]     # earliest and latest headline in each group, kept at its root
+    hi = list(lo)
+    window = SAME_STORY_HOURS * 3600 * 1000
 
     def root(i):
         while parent[i] != i:
@@ -622,8 +635,11 @@ def cluster(items):
     index = {}
     for i, x in enumerate(items):
         for j in {j for term in x["tok"] for j in index.get(term, ())}:
-            if root(i) != root(j) and same_story(x, items[j]):
-                parent[root(i)] = root(j)
+            a, b = root(i), root(j)
+            if a == b or max(hi[a], hi[b]) - min(lo[a], lo[b]) > window or not same_story(x, items[j]):
+                continue
+            parent[a] = b
+            lo[b], hi[b] = min(lo[a], lo[b]), max(hi[a], hi[b])
         for term in x["tok"]:
             index.setdefault(term, []).append(i)
     groups = {}
@@ -690,9 +706,19 @@ def build(previous=None, max_age_hours=36, per_feed=50, workers=16):
             if x.get("url"):
                 prev_by_url[x["url"]] = p
 
-    stories = []
-    for c in clusters:
+    # A story keeps the id it had last update when it still holds any of the same articles (the one sharing
+    # the most keeps it if a story split), so a newer outlet joining doesn't make it look like a new story.
+    # A story with nothing in common with the last update is named after its earliest headline.
+    stories, taken = [], set()
+    for c in sorted(clusters, key=lambda c: -len(c["items"])):
         items = c["items"]
+        matches = Counter(prev_by_url[x["url"]].get("id") for x in items if x["url"] in prev_by_url)
+        prev = next((prev_by_id[i] for i, _ in matches.most_common() if i and i not in taken and i in prev_by_id), None)
+        first = min(items, key=lambda x: (x["ts"], x["url"] or x["title"]))
+        story_id = prev["id"] if prev else hashlib.sha1((first["url"] or first["title"]).encode()).hexdigest()[:10]
+        if story_id in taken:   # a fresh story whose earliest headline gave an id already in use
+            story_id = hashlib.sha1((story_id + first["title"]).encode()).hexdigest()[:10]
+        taken.add(story_id)
         lead = max(items, key=lambda x: (len(x["summary"]) > 40, x["ts"]))
         per_source, seen = [], set()
         for x in items:
@@ -711,7 +737,7 @@ def build(previous=None, max_age_hours=36, per_feed=50, workers=16):
         place = counts[0][1] if counts and (len(counts) == 1 or counts[0][0] > counts[1][0]) else None
         lon = next((x["lon"] for x in placed if x["place"] == place), None)
         story = {
-            "id": hashlib.sha1((lead["url"] or lead["title"]).encode()).hexdigest()[:10],
+            "id": story_id,
             "title": lead["title"],
             "summary": lead["summary"],
             "url": lead["url"],
@@ -723,7 +749,7 @@ def build(previous=None, max_age_hours=36, per_feed=50, workers=16):
             "region": region, "place": place, "lon": lon,
             "ts": max(x["ts"] for x in items),
         }
-        prev = prev_by_id.get(story["id"]) or next((prev_by_url[p["url"]] for p in per_source if p["url"] in prev_by_url), None)
+        prev = prev or prev_by_id.get(story_id)
         story["first_seen"] = (prev or {}).get("first_seen") or now_ms
         story["prev_signal"] = (prev or {}).get("signal") or 0
         jumped = have_baseline and (story["signal"] - story["prev_signal"] >= 2 or (prev is None and story["signal"] >= 3))
