@@ -56,7 +56,6 @@ FEEDS = [
     ("Sky News", None, None, "https://feeds.skynews.com/feeds/rss/world.xml"),
     ("CBS News", None, None, "https://www.cbsnews.com/latest/rss/world"),
     ("Euronews", None, "EUROPE", "https://www.euronews.com/rss?level=theme&name=news"),
-    ("CBC", None, None, "https://www.cbc.ca/cmlink/rss-world"),
     # REGIONAL VOICES: outlets based in the regions they cover
     ("South China Morning Post", None, None, "https://www.scmp.com/rss/91/feed"),
     ("CNA", None, "ASIA-PAC", "https://www.channelnewsasia.com/api/v1/rss-outbound-feed?_format=xml"),
@@ -81,7 +80,6 @@ FEEDS = [
     ("MarketWatch", "finance", "AMERICAS", "https://feeds.marketwatch.com/marketwatch/topstories/"),
     ("Guardian Business", "finance", None, "https://www.theguardian.com/business/rss"),
     ("NPR Business", "finance", "AMERICAS", "https://feeds.npr.org/1006/rss.xml"),
-    ("Yahoo Finance", "finance", None, "https://finance.yahoo.com/rss/topstories"),
     ("Financial Times", None, None, "https://www.ft.com/rss/home"),
     # TECH
     ("BBC Technology", "tech", None, "https://feeds.bbci.co.uk/news/technology/rss.xml"),
