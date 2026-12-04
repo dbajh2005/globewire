@@ -367,9 +367,10 @@ def central_names(s, names):
     """The names that run through a situation: in at least two of its developments (or its only one).
     A name mentioned once in passing ("...what it means for the Amazon") doesn't pull other stories in."""
     n = len(s["events"])
-    if s.get("_names_at") != (n, id(names)):
+    at = (tuple(e["id"] for e in s["events"]), id(names))   # the exact events, so folding or merging refreshes it
+    if s.get("_names_at") != at:
         counts = Counter(term for e in s["events"] for term in set(toks(" ".join(i["title"] for i in e["items"]))) & names)
-        s["_names"], s["_names_at"] = {term for term, c in counts.items() if c >= min(2, n)}, (n, id(names))
+        s["_names"], s["_names_at"] = {term for term, c in counts.items() if c >= min(2, n)}, at
     return s["_names"]
 
 
@@ -441,7 +442,8 @@ def fold_events(s, idf):
 
 def merge_situations(situations, now, touched, names, everything=False):
     """A story can start twice: before an election result and after it, say, with headlines too different
-    to join at first. Two situations in the same place, active within MERGE_WINDOW of each other, are joined
+    to join at first. Two situations in the same place (or both worldwide), active within MERGE_WINDOW of each
+    other, are joined
     when their key terms are mostly the same, or when the smaller would have joined the larger had it
     arrived as a new headline (see joins). The larger keeps its id; the
     other's id is kept as an alias so links and follows still work. Only pairs involving a situation that
@@ -449,8 +451,8 @@ def merge_situations(situations, now, touched, names, everything=False):
     were joined."""
     by_place = {}
     for s in situations:
-        if s.get("place") and now - s["updated"] <= 7 * DAY:
-            by_place.setdefault(s["place"], []).append(s)
+        if now - s["updated"] <= 7 * DAY:
+            by_place.setdefault(s.get("place") or "", []).append(s)   # "" groups the worldwide ones
     gone = set()
     for group in by_place.values():
         group.sort(key=lambda s: (-len(s["events"]), s["created"]))

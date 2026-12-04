@@ -613,8 +613,10 @@ def cluster(items):
     are compared. Two groups join only if the result still spans SAME_STORY_HOURS or less, so a chain of
     matches (A~B, B~C) can't stretch one story across days of a rolling topic."""
     names = name_terms([x["title"] for x in items])
-    df = Counter(term for x in items for term in x["tok"])
-    names = {term for term in names if df[term] <= max(3, COMMON_NAME * len(items))}
+    # count each headline once per outlet: BBC World, Asia and Africa often carry the same article
+    unique = {(outlet(x["source"]), x["title"]): x["tok"] for x in items}
+    df = Counter(term for tok in unique.values() for term in tok)
+    names = {term for term in names if df[term] <= max(3, COMMON_NAME * len(unique))}
     for x in items:
         x["names"] = x["tok"] & names
     parent = list(range(len(items)))

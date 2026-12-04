@@ -809,12 +809,13 @@ function closePanel(){
 // the container showing the open story, if any
 const storyBox = () => S.drawer ? drawerIn : S.view === "story" ? sideIn : null;
 
-/* ---------- an open story closes itself after 5 minutes without activity ---------- */
-// Leaving a story open also holds back live updates, so an unattended page returns to Top stories
-// and shows the latest headlines. Any pointer, key, wheel, touch or scroll activity restarts the clock.
+/* ---------- an open panel closes itself after 5 minutes without activity ---------- */
+// A story, the Saved list or the 60-second summary left open returns to Top stories; an open story also
+// holds back live updates, so this shows the latest headlines. Any pointer, key, wheel, touch or scroll
+// activity restarts the clock.
 const IDLE_CLOSE_MS = 5 * 60e3;
 let idleT = 0, idleArmedAt = 0;
-const storyOpen = () => S.drawer || S.view === "story";
+const storyOpen = () => S.drawer || S.view !== "top";
 function armIdle(){
   clearTimeout(idleT); idleT = 0;
   if (!storyOpen()) return;
@@ -827,7 +828,7 @@ function idleClose(){
   if (F.on && !F.done && !F.paused) return armIdle();   // a running briefing finishes on its own
   const hadUpdate = !!S.pending;
   stopFlyby(); closePanel();
-  if (!hadUpdate) toast("Story closed after 5 minutes without activity");
+  if (!hadUpdate) toast("Closed after 5 minutes without activity");
 }
 for (const ev of ["pointerdown", "pointermove", "keydown", "wheel", "touchstart", "scroll"]){
   addEventListener(ev, () => { if (storyOpen() && Date.now() - idleArmedAt > 3000) armIdle(); }, { passive:true, capture:true });
@@ -993,7 +994,7 @@ async function summarize(){
   if (!sampleFn || summaryBusy) return;
   summaryBusy = true; summaryText = "";
   if (!F.paused){ F.pausedAt = performance.now(); F.paused = true; }
-  tickFly(); S.selId = null; S.view = "briefing"; renderSide(); requestDraw();
+  tickFly(); S.selId = null; S.view = "briefing"; renderSide(); requestDraw(); armIdle();
   const items = briefPicks().map(s => ({ topic:CAT[s.cat].name, where:where(s), headline:s.title, summary:s.summary, outlets:s.signal, breaking:s.breaking }));
   const prompt = `Write a spoken news summary for GLOBEWIRE that takes about 60 seconds to read aloud (130 to 150 words).
 Use ONLY the stories below. Do not add facts, names, numbers or context that are not in them.
@@ -1080,7 +1081,7 @@ document.addEventListener("click", e => {
   else if (a === "clearfilters"){ S.desk = "all"; S.region = "ALL"; renderAll(); }
   else if (a === "toheadlines"){ e.preventDefault(); if (phone()) document.querySelector('.mswitch [data-mview="list"]').click(); document.querySelector(".headlines").scrollIntoView({ behavior:reduce ? "auto" : "smooth" }); }
 });
-$("savedBtn").addEventListener("click", () => { stopFlyby(); S.selId = null; S.view = "saved"; S.confirmClear = false; renderSide(); requestDraw(); });
+$("savedBtn").addEventListener("click", () => { stopFlyby(); S.selId = null; S.view = "saved"; S.confirmClear = false; renderSide(); requestDraw(); armIdle(); });
 $("regionChip").addEventListener("click", () => setRegion("ALL"));
 scrim.addEventListener("click", () => closePanel());
 // keep keyboard focus inside the open drawer
