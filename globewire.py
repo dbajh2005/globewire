@@ -96,6 +96,55 @@ FEEDS = [
     ("NASA", "science", "GLOBAL", "https://www.nasa.gov/news-release/feed/"),
 ]
 
+# Where each place is (latitude, longitude): country centres from Natural Earth (public domain), plus
+# hand-placed entries for small countries and places that aren't countries.
+PLACE_LATLON = {
+    "United States": (39.5, -98.5), "Canada": (57.7, -101.6), "Greenland": (74.8, -41.5), "Mexico": (23.9, -102.6),
+    "Guatemala": (15.7, -90.4), "Honduras": (14.8, -86.6), "El Salvador": (13.7, -88.9), "Nicaragua": (12.8, -85.0),
+    "Costa Rica": (10.0, -84.2), "Panama": (8.5, -80.1), "Cuba": (21.6, -79.0), "Haiti": (18.9, -72.7),
+    "Dominican Republic": (18.9, -70.4), "Jamaica": (18.1, -77.3), "Puerto Rico": (18.2, -66.5), "Bahamas": (24.5, -77.9),
+    "Barbados": (13.2, -59.5), "Trinidad and Tobago": (10.4, -61.3), "Belize": (17.2, -88.7), "Guyana": (4.8, -59.0),
+    "Suriname": (4.1, -55.9), "Colombia": (3.9, -73.1), "Venezuela": (7.2, -66.2), "Ecuador": (-1.5, -78.4),
+    "Peru": (-9.2, -74.4), "Bolivia": (-16.7, -64.6), "Brazil": (-10.8, -53.1), "Paraguay": (-23.2, -58.4),
+    "Uruguay": (-32.8, -56.0), "Argentina": (-35.2, -65.1), "Chile": (-37.3, -71.7), "United Kingdom": (53.9, -2.7),
+    "Ireland": (53.2, -8.0), "Iceland": (65.1, -18.8), "Portugal": (39.6, -8.1), "Spain": (40.3, -3.6),
+    "France": (46.6, 2.3), "Belgium": (50.7, 4.6), "Netherlands": (52.3, 5.5), "Luxembourg": (49.8, 6.0),
+    "Switzerland": (46.8, 8.1), "Germany": (51.1, 10.3), "Denmark": (56.2, 9.3), "Norway": (64.5, 14.2),
+    "Italy": (43.5, 12.2), "Austria": (47.6, 14.1), "Malta": (35.9, 14.4), "Czech Republic": (49.8, 15.5),
+    "Sweden": (62.8, 16.6), "Slovenia": (46.1, 14.9), "Croatia": (45.0, 16.6), "Bosnia": (44.2, 17.8),
+    "Slovakia": (48.7, 19.5), "Hungary": (47.2, 19.4), "Poland": (52.1, 19.3), "Montenegro": (42.8, 19.3),
+    "Albania": (41.1, 20.0), "Serbia": (44.2, 20.8), "Kosovo": (42.6, 20.9), "North Macedonia": (41.6, 21.7),
+    "Greece": (39.3, 22.6), "Bulgaria": (42.8, 25.2), "Romania": (45.9, 24.9), "Finland": (64.5, 26.2),
+    "Estonia": (58.6, 25.8), "Latvia": (56.8, 24.8), "Lithuania": (55.3, 23.9), "Moldova": (47.2, 28.4),
+    "Belarus": (53.5, 28.0), "Ukraine": (49.1, 31.2), "Russia": (55.7, 202.8), "Cyprus": (34.9, 33.0),
+    "Armenia": (40.2, 45.0), "Azerbaijan": (40.3, 47.7), "Monaco": (43.7, 7.4), "Vatican": (41.9, 12.5),
+    "EU": (50.8, 4.4), "Turkey": (39.0, 35.4), "Israel": (31.5, 35.0), "Gaza": (31.4, 34.4),
+    "Lebanon": (33.9, 35.9), "Syria": (35.0, 38.5), "Jordan": (31.2, 36.8), "Iraq": (33.0, 43.8),
+    "Iran": (32.5, 54.3), "Saudi Arabia": (24.1, 44.5), "Yemen": (15.9, 47.5), "UAE": (24.0, 54.0),
+    "Qatar": (25.3, 51.2), "Kuwait": (29.3, 47.6), "Bahrain": (26.0, 50.6), "Oman": (20.6, 56.1),
+    "Morocco": (29.9, -8.4), "Algeria": (28.2, 2.6), "Tunisia": (34.2, 9.5), "Libya": (27.0, 18.0),
+    "Egypt": (26.5, 29.8), "Sudan": (16.0, 29.9), "South Sudan": (7.0, 30.5), "Ethiopia": (8.7, 39.6),
+    "Eritrea": (15.4, 38.7), "Somalia": (4.8, 45.7), "Kenya": (0.6, 37.8), "Uganda": (1.3, 32.4),
+    "Tanzania": (-6.3, 34.8), "Rwanda": (-2.0, 29.9), "Burundi": (-3.4, 29.9), "DR Congo": (-2.9, 23.6),
+    "Nigeria": (9.5, 8.0), "Ghana": (7.9, -1.2), "Senegal": (14.4, -14.5), "Mali": (17.3, -3.5),
+    "Burkina Faso": (12.3, -1.8), "Niger": (17.3, 9.3), "Chad": (15.3, 18.6), "Cameroon": (5.7, 12.6),
+    "Ivory Coast": (7.5, -5.5), "Sierra Leone": (8.5, -11.8), "Liberia": (6.4, -9.4), "Mauritania": (20.2, -10.3),
+    "Gambia": (13.5, -15.4), "Benin": (9.6, 2.3), "Togo": (8.4, 1.0), "Gabon": (-0.6, 11.7),
+    "Central African Republic": (6.6, 20.9), "Djibouti": (11.8, 42.5), "Lesotho": (-29.6, 28.2), "Eswatini": (-26.5, 31.5),
+    "Mauritius": (-20.3, 57.6), "Angola": (-12.3, 17.5), "Zambia": (-13.4, 27.7), "Zimbabwe": (-18.9, 29.8),
+    "Mozambique": (-17.2, 35.5), "Malawi": (-13.2, 34.2), "Madagascar": (-19.4, 46.7), "Namibia": (-22.1, 17.2),
+    "Botswana": (-22.1, 23.8), "South Africa": (-29.0, 25.1), "Africa": (2.0, 20.0), "Kazakhstan": (48.2, 67.3),
+    "Uzbekistan": (41.7, 63.2), "Kyrgyzstan": (41.5, 74.6), "Tajikistan": (38.6, 71.0), "Turkmenistan": (39.1, 59.3),
+    "Afghanistan": (33.9, 66.1), "Pakistan": (30.0, 69.4), "India": (22.9, 79.6), "Sri Lanka": (7.7, 80.7),
+    "Nepal": (28.2, 84.0), "Bhutan": (27.4, 90.5), "Maldives": (3.2, 73.2), "Bangladesh": (23.8, 90.3),
+    "Myanmar": (21.0, 96.5), "Thailand": (15.0, 101.0), "Cambodia": (12.7, 104.9), "Laos": (18.4, 103.7),
+    "Vietnam": (16.7, 106.3), "Malaysia": (3.5, 114.7), "Singapore": (1.4, 103.8), "Indonesia": (-0.3, 114.0),
+    "Philippines": (15.8, 121.5), "Brunei": (4.7, 114.9), "East Timor": (-8.8, 125.7), "China": (36.6, 103.9),
+    "Hong Kong": (22.3, 114.2), "Taiwan": (23.7, 121.0), "Mongolia": (46.8, 102.9), "North Korea": (40.1, 127.2),
+    "South Korea": (36.4, 127.8), "Japan": (36.0, 136.9), "Australia": (-25.6, 134.4), "New Zealand": (-44.0, 170.5),
+    "Papua New Guinea": (-6.6, 144.3), "Pacific Islands": (-17.7, 178.0),
+}
+
 CATEGORY_WORDS = {
     "politics": "election elections parliament senate congress minister ministers president vote voters votes "
                 "campaign party government policy law laws court supreme lawmakers legislation white house "
@@ -121,7 +170,7 @@ STRONG_WORDS = {
     "politics": "election elections parliament senate congress minister president democrats republicans gop "
                 "campaign lawmakers referendum coalition",
     "tech": "ai artificial_intelligence chip chips software app cyber cyberattack hack hackers smartphone startup "
-            "tiktok openai",
+            "tiktok openai nvidia semiconductor semiconductors",
     "science": "study scientists researchers nasa telescope species climate vaccine disease outbreak fossil",
 }
 
@@ -587,6 +636,22 @@ def name_terms(titles):
     return {term for term, n in seen.items() if cap[term] >= 0.6 * n} - PLACE_TERMS - TITLE_WORDS
 
 
+# Opinion and features aren't news: they never lead a story, never count as spreading, and rank low.
+OPINION_RX = re.compile(r"\bthe guardian view\b|\|\s*(editorial|opinion|comment)\b|^(opinion|comment|editorial|letters?|op-ed)\s*[:|]"
+                        r"|\b(op-ed|opinion piece)\b", re.I)
+OPINION_URL_RX = re.compile(r"/(commentisfree|opinion|opinions|comment|editorials?|letters|columnists?)/", re.I)
+FEATURE_RX = re.compile(r"^(how to|here'?s (how|why|what)|why you should)\b|\bmagic beans\b"
+                        r"|\b(\d+|three|four|five|six|seven|eight|nine|ten|twelve)\s+(\w+\s+)?(ways|things|tips|reasons|stocks|"
+                        r"moments|takeaways|lessons|signs|mistakes|questions|habits|rules|picks)\b", re.I)
+
+
+def item_kind(title, url):
+    """'news', 'opinion' (editorials, columns, letters) or 'feature' (listicles, how-tos, personal finance)."""
+    if OPINION_RX.search(title or "") or OPINION_URL_RX.search(url or ""):
+        return "opinion"
+    return "feature" if FEATURE_RX.search(title or "") else "news"
+
+
 def same_story(a, b):
     """Do two headlines report the same story? Different outlets word a story differently ("Lula wins
     Brazil runoff" / "Brazil's Lula seals re-election"), so besides sharing enough words, two headlines
@@ -686,6 +751,7 @@ def build(previous=None, max_age_hours=36, per_feed=50, workers=16):
                     "fixed": bool(fixed_cat),
                     "region": region, "place": place, "lon": lon,
                     "tok": tokens(it["title"]),
+                    "kind": item_kind(it["title"], it["url"]),
                 })
                 kept += 1
             sources.append({"name": name, "cat": fixed_cat or "auto", "ok": err is None, "count": kept, "error": err})
@@ -717,7 +783,9 @@ def build(previous=None, max_age_hours=36, per_feed=50, workers=16):
         if story_id in taken:   # a fresh story whose earliest headline gave an id already in use
             story_id = hashlib.sha1((story_id + first["title"]).encode()).hexdigest()[:10]
         taken.add(story_id)
-        lead = max(items, key=lambda x: (len(x["summary"]) > 40, x["ts"]))
+        lead = max(items, key=lambda x: (x["kind"] == "news", len(x["summary"]) > 40, x["ts"]))
+        kinds = {x["kind"] for x in items}
+        kind = "news" if "news" in kinds else "opinion" if kinds == {"opinion"} else "feature"
         per_source, seen = [], set()
         for x in items:
             if outlet(x["source"]) not in seen:
@@ -734,6 +802,7 @@ def build(previous=None, max_age_hours=36, per_feed=50, workers=16):
         counts = sorted(((place_names.count(n), n) for n in set(place_names)), reverse=True)
         place = counts[0][1] if counts and (len(counts) == 1 or counts[0][0] > counts[1][0]) else None
         lon = next((x["lon"] for x in placed if x["place"] == place), None)
+        lat, lon = PLACE_LATLON.get(place, (None, lon))
         story = {
             "id": story_id,
             "title": lead["title"],
@@ -744,13 +813,13 @@ def build(previous=None, max_age_hours=36, per_feed=50, workers=16):
             "items": per_source,
             "signal": len(per_source),
             "cat": max(votes, key=votes.get),
-            "region": region, "place": place, "lon": lon,
+            "region": region, "place": place, "lat": lat, "lon": lon, "kind": kind,
             "ts": max(x["ts"] for x in items),
         }
         prev = prev or prev_by_id.get(story_id)
         story["first_seen"] = (prev or {}).get("first_seen") or now_ms
         story["prev_signal"] = (prev or {}).get("signal") or 0
-        jumped = have_baseline and (story["signal"] - story["prev_signal"] >= 2 or (prev is None and story["signal"] >= 3))
+        jumped = have_baseline and kind == "news" and (story["signal"] - story["prev_signal"] >= 2 or (prev is None and story["signal"] >= 3))
         since, base = (prev or {}).get("breaking_since"), (prev or {}).get("breaking_from")
         if jumped and not since:
             since, base = now_ms, story["prev_signal"]
@@ -764,7 +833,8 @@ def build(previous=None, max_age_hours=36, per_feed=50, workers=16):
     def score(s):
         # coverage matters, but a story's weight halves every 10 hours so today's news leads
         age_h = max(0, (now_ms - s["ts"]) / 3.6e6)
-        return (s["signal"] * 3 + (4 if s["breaking"] else 0)) * 0.5 ** (age_h / 10) + 1.5 * max(0, 1 - age_h / 6)
+        news = 1 if s["kind"] == "news" else 0.25
+        return news * ((s["signal"] * 3 + (4 if s["breaking"] else 0)) * 0.5 ** (age_h / 10) + 1.5 * max(0, 1 - age_h / 6))
 
     stories.sort(key=score, reverse=True)
     return {

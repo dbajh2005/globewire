@@ -98,3 +98,7 @@ With an API key, Claude writes each situation's name, a one-line state, what it 
 3. Optional: add a repository **variable** `TREMOR_MODEL` to choose the model. The default is `claude-opus-5-5`. `claude-haiku-5-5` costs far less.
 
 Summaries are written only for situations with a new development of magnitude 4 or more. That's at most 4 per run, and each situation is summarized at most once every 3 hours. You can change these limits with the `TREMOR_AI_MAX` and `TREMOR_AI_EVERY_HOURS` environment variables.
+
+## Map data
+
+The world view's land outline comes from [Natural Earth](https://www.naturalearthdata.com) (public domain) via the `world-atlas` package (ISC), sampled every 2 degrees and stored in `globewire.html`. Country centres in `PLACE_LATLON` (`globewire.py`) come from the same data.
