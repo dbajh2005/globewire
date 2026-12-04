@@ -834,7 +834,10 @@ def sources_report(data):
            f"{f' ({several} feeds each)' if several else ''}.\n"
            f"By region: {by('region')}.\nBy desk: {by('cat')}.\n"
            f"Carried by 1 outlet: {multi[1]}, 2: {multi[2]}, 3: {multi[3]}, 4 or more: {multi[4]}.")
-    return [("GLOBEWIRE sources", mix), ("GLOBEWIRE feeds", feeds)]
+    big = sorted(stories, key=lambda x: -x["signal"])[:5]
+    grouping = "\n\n".join(f"{x['signal']} outlets: {x['title'][:90]}\n" + "\n".join(f"  {i['source']}: {i['title'][:100]}" for i in x["items"][:16])
+                             for x in big if x["signal"] > 1)
+    return [("GLOBEWIRE sources", mix), ("GLOBEWIRE feeds", feeds), ("GLOBEWIRE biggest stories", grouping or "none")]
 
 
 def build_site(out_dir, previous):
